@@ -1,1 +1,98 @@
-<!DOCTYPE html><meta charset=utf-8><title>King Group รวย!!!</title><script>onload=function(){if(sessionStorage.getItem('kp_run')&&sessionStorage.getItem('kp_run_id')==new URLSearchParams(location.search).get('app')){document.open();document.write(sessionStorage.getItem('kp_run'));document.close();(function(){var id=new URLSearchParams(location.search).get('app'),u;try{u=localStorage.getItem('kp_src_url_'+id)}catch(e){}if(!u)return;fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'source',args:[]})}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.result){try{localStorage.setItem('kp_src_'+id,j.result)}catch(e){}}}).catch(function(){})})();(function(){if(window.__kgH)return;window.__kgH=1;var d=document;function k(){if(!d.body)return;var b=d.getElementById('kgHome');if(!b){b=d.createElement('a');b.id='kgHome';b.href='https://monai-web.github.io/king-portal/';b.title='กลับหน้าแรก King Group';b.setAttribute('aria-label','กลับหน้าแรก');b.textContent='🏠';b.style.cssText='position:fixed;left:12px;bottom:14px;z-index:90;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;text-decoration:none;background:#ffd23f;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;-webkit-tap-highlight-color:transparent';d.body.appendChild(b)}b.style.visibility='hidden';var h=innerHeight,e=d.elementFromPoint(30,h-6),o=14;while(e&&e!==d.body&&e!==d.documentElement){var p=getComputedStyle(e).position;if(p=='fixed'||p=='sticky'){var r=e.getBoundingClientRect();if(r.bottom>=h-4&&r.height<180)o=Math.round(h-r.top+10);break}e=e.parentElement}b.style.bottom=o+'px';b.style.visibility=''}k();setInterval(k,2000);addEventListener('resize',k)})();}else location.replace('./'+location.search)}</script>
+<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>King Group รวย!!!</title>
+<style>html,body{margin:0;height:100%;background:#fff4dc}iframe{border:0;width:100%;height:100vh;height:100dvh;display:block}</style>
+<script>
+/* S1 (17 ธ.ค. 2026): แอปชนิดสคริปต์รันใน iframe แบบ sandbox (ไม่มี allow-same-origin)
+   โค้ดของแอปจึงอ่านที่เก็บข้อมูลของพอร์ทัล (โดเมน monai-web.github.io) ไม่ได้
+   แอปได้เฉพาะ iok_tok/iok_me/iok_dev (ที่ KG Control Center ใช้ล็อกอินอัตโนมัติ) + ที่เก็บของตัวเอง (kpapp_<id>_*) */
+(function () {
+  var q = new URLSearchParams(location.search), id = q.get('app') || '';
+  var OK = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+  var P = 'kpapp_' + id + '_';
+  var src = null, url = null;
+  try {
+    if (sessionStorage.getItem('kp_run_id') === id) src = sessionStorage.getItem('kp_run');
+    url = localStorage.getItem('kp_src_url_' + id);
+  } catch (e) {}
+  if (!id || !src || !url) { location.replace('./' + location.search); return; }
+  if (!OK.test(url)) { document.write('<p style="font:16px system-ui;padding:24px">ลิงก์แอปนี้ไม่ผ่านการตรวจความปลอดภัย แจ้งเจ้าของระบบ</p>'); return; }
+
+  var data = {};
+  try {
+    ['iok_tok', 'iok_me', 'iok_dev'].forEach(function (k) { var v = localStorage.getItem(k); if (v != null) data[k] = v; });
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(P) === 0) data[k.slice(P.length)] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+
+  /* โค้ดที่ฉีดเข้าไปก่อนโค้ดของแอป: ที่เก็บข้อมูลจำลอง + ปุ่มบ้าน */
+  function shim(D) {
+    function mk(init, persist) {
+      var s = {}; for (var k in init) s[k] = init[k];
+      function send(k, v) { if (persist) try { parent.postMessage({ kpapp: D.id, k: k, v: v }, '*'); } catch (e) {} }
+      return {
+        getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(s, k) ? s[k] : null; },
+        setItem: function (k, v) { k = String(k); v = String(v); s[k] = v; send(k, v); },
+        removeItem: function (k) { k = String(k); delete s[k]; send(k, null); },
+        clear: function () { s = {}; send(null, null); },
+        key: function (i) { return Object.keys(s)[i] || null; },
+        get length() { return Object.keys(s).length; }
+      };
+    }
+    try { Object.defineProperty(window, 'localStorage', { value: mk(D.data, 1), configurable: true }); } catch (e) {}
+    try { Object.defineProperty(window, 'sessionStorage', { value: mk({}, 0), configurable: true }); } catch (e) {}
+    window.KG_API_URL = D.url;
+    if (window.__kgH) return; window.__kgH = 1;
+    var d = document;
+    function k() {
+      if (!d.body) return;
+      var b = d.getElementById('kgHome');
+      if (!b) {
+        b = d.createElement('a'); b.id = 'kgHome'; b.href = 'https://monai-web.github.io/king-portal/'; b.target = '_top';
+        b.title = 'กลับหน้าแรก King Group'; b.setAttribute('aria-label', 'กลับหน้าแรก'); b.textContent = '🏠';
+        b.style.cssText = 'position:fixed;left:12px;bottom:14px;z-index:90;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;text-decoration:none;background:#ffd23f;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;-webkit-tap-highlight-color:transparent';
+        d.body.appendChild(b);
+      }
+      b.style.visibility = 'hidden';
+      var h = innerHeight, e = d.elementFromPoint(30, h - 6), o = 14;
+      while (e && e !== d.body && e !== d.documentElement) {
+        var p = getComputedStyle(e).position;
+        if (p == 'fixed' || p == 'sticky') { var r = e.getBoundingClientRect(); if (r.bottom >= h - 4 && r.height < 180) o = Math.round(h - r.top + 10); break; }
+        e = e.parentElement;
+      }
+      b.style.bottom = o + 'px'; b.style.visibility = '';
+    }
+    k(); setInterval(k, 2000); addEventListener('resize', k);
+  }
+  var json = JSON.stringify({ id: id, url: url, data: data }).replace(/</g, '\\u003c');
+  var tag = '<script>(' + shim.toString() + ')(' + json + ')<\/script>';
+  var m = /<head[^>]*>/i.exec(src);
+  var doc = m ? src.slice(0, m.index + m[0].length) + tag + src.slice(m.index + m[0].length) : tag + src;
+
+  var f = document.createElement('iframe');
+  f.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-by-user-activation');
+  f.setAttribute('allow', 'clipboard-write');
+  f.setAttribute('referrerpolicy', 'no-referrer');
+  f.srcdoc = doc;
+  addEventListener('DOMContentLoaded', function () { document.body.appendChild(f); });
+
+  /* รับคำสั่งเก็บข้อมูลจากแอป (เก็บได้เฉพาะ kpapp_<id>_ ของแอปนี้ และไม่รับคีย์ iok_) */
+  addEventListener('message', function (ev) {
+    if (!f.contentWindow || ev.source !== f.contentWindow) return;
+    var d = ev.data;
+    if (!d || d.kpapp !== id) return;
+    try {
+      if (d.k === null) { Object.keys(localStorage).forEach(function (x) { if (x.indexOf(P) === 0) localStorage.removeItem(x); }); return; }
+      if (typeof d.k !== 'string' || d.k.length > 100 || d.k.indexOf('iok_') === 0) return;
+      if (d.v === null) localStorage.removeItem(P + d.k);
+      else if (typeof d.v === 'string' && d.v.length <= 200000) localStorage.setItem(P + d.k, d.v);
+    } catch (e) {}
+  });
+
+  /* รีเฟรชโค้ดแอปไว้ใช้ครั้งหน้า (เหมือนเดิม) */
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'source', args: [] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok && j.result) { try { localStorage.setItem('kp_src_' + id, j.result); } catch (e) {} } })
+    .catch(function () {});
+})();
+</script>
